@@ -1,0 +1,13 @@
+node_modules/
+coverage/
+dist/
+.env
+.env.*
+!.env.example
+.DS_Store
+artifacts/private/
+artifacts/
+.impeccable/
+.idea/
+web-ext-artifacts/
+scripts/server-browser-check.mjs

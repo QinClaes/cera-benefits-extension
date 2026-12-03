@@ -1,0 +1,29 @@
+{
+  "name": "cera-benefits-extension",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Independent Cera benefit discovery: verified sources, explicit restrictions and local website matching.",
+  "scripts": {
+    "test": "node --test test/*.test.js",
+    "check": "node scripts/check.mjs",
+    "ingest": "node scripts/ingest.mjs",
+    "inventory:report": "node scripts/ingestion-report.mjs",
+    "build": "node scripts/build.mjs",
+    "package": "node scripts/package.mjs",
+    "vendor": "node scripts/vendor.mjs",
+    "n8n:build": "node scripts/n8n-build.mjs"
+  },
+  "engines": {
+    "node": ">=22"
+  },
+  "dependencies": {
+    "fast-xml-parser": "^5.12.1",
+    "parse5": "^8.1.1",
+    "temporal-polyfill": "^1.0.9"
+  },
+  "devDependencies": {
+    "esbuild": "^0.28.2",
+    "whatwg-url": "^17.3.0"
+  }
+}

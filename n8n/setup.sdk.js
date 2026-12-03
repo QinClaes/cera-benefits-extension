@@ -1,0 +1,7 @@
+import { workflow, node, trigger } from '@n8n/workflow-sdk';
+
+const start = trigger({ type: 'n8n-nodes-base.manualTrigger', version: 1, config: { name: 'Manual Cera setup', position: [0, 0] }, output: [{}] });
+const table = node({ type: 'n8n-nodes-base.dataTable', version: 1.1, config: { name: 'Create isolated Cera snapshots', position: [240, 0], parameters: { resource: 'table', operation: 'create', tableName: 'cera_snapshots_v1', columns: { column: [{ name: 'generation_started_at', type: 'string' }, { name: 'snapshot_json', type: 'string' }] }, options: { createIfNotExists: false } } }, output: [{ id: 'assigned-on-setup', name: 'cera_snapshots_v1' }] });
+const capabilities = node({ type: 'n8n-nodes-base.code', version: 2, config: { name: 'Runtime capabilities', position: [480, 0], parameters: { mode: 'runOnceForAllItems', jsCode: 'const builtins = {}; for (const name of ["url", "util", "crypto"]) { try { const m = require(name); builtins[name] = { URL: typeof m.URL, TextEncoder: typeof m.TextEncoder, createHash: typeof m.createHash }; } catch { builtins[name] = "unavailable"; } } return [{json:{tableId:$input.first().json.id,url:typeof URL,textEncoder:typeof TextEncoder,textDecoder:typeof TextDecoder,buffer:typeof Buffer,crypto:typeof crypto,intl:typeof Intl,builtins}}];' } }, output: [{ tableId: 'assigned-on-setup' }] });
+
+export default workflow('cera-setup', 'Cera — Setup isolated storage', { settings: { timezone: 'Europe/Brussels', executionTimeout: 60 } }).add(start).to(table).to(capabilities);

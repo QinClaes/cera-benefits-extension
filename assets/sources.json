@@ -1,0 +1,13 @@
+{
+  "observedOn": "2026-12-03",
+  "reference": "https://www.cera.coop/nl/particulieren",
+  "sources": {
+    "cera-logo.svg": "https://cera-prd-cqb7dybddxbadsg7.z01.azurefd.net/-/media/cera/ceraweb/logo.svg?rev=c2fa1e1ab6144bb0bc6e3c27e409eacb",
+    "fonts/mulish-regular.woff2": "https://www.cera.coop/Modules/Projects/Cera/CeraWeb/Components/_Shared/Views/Fonts/Mullish/Mullish-Regular.woff2",
+    "fonts/mulish-medium.woff2": "https://www.cera.coop/Modules/Projects/Cera/CeraWeb/Components/_Shared/Views/Fonts/Mullish/Mullish-Medium.woff2",
+    "fonts/mulish-bold.woff2": "https://www.cera.coop/Modules/Projects/Cera/CeraWeb/Components/_Shared/Views/Fonts/Mullish/Mullish-Bold.woff2",
+    "OFL-Mulish.txt": "https://raw.githubusercontent.com/google/fonts/main/ofl/mulish/OFL.txt"
+  },
+  "icons": "Unmodified original Cera logo rasterized at each declared size on a transparent canvas; no generated or redrawn mark.",
+  "rights": "Cera logo remains property of its owner. Included at user request for this private independent extension; no endorsement or publication rights asserted. Mulish is distributed with OFL-Mulish.txt."
+}

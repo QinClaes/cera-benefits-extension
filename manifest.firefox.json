@@ -1,0 +1,24 @@
+{
+  "manifest_version": 3,
+  "name": "Cera-voordelen",
+  "version": "0.1.0",
+  "description": "Herken Cera-verwijzingen op winkelwebsites en doorzoek verzamelde voordelen, met voorwaarden en beschikbaarheidsstatus.",
+  "browser_specific_settings": {
+    "gecko": {
+      "id": "cera-benefits@qinclaes.dev",
+      "strict_min_version": "140.0",
+      "data_collection_permissions": { "required": ["none"] }
+    }
+  },
+  "permissions": ["storage", "tabs", "scripting", "alarms"],
+  "host_permissions": ["https://*/*", "http://*/*"],
+  "background": { "scripts": ["service-worker.js"], "type": "module" },
+  "icons": { "16": "assets/icons/icon-16.png", "32": "assets/icons/icon-32.png", "48": "assets/icons/icon-48.png", "128": "assets/icons/icon-128.png" },
+  "action": {
+    "default_popup": "popup/popup.html", "default_title": "Cera-voordelen",
+    "default_icon": { "16": "assets/icons/icon-16.png", "32": "assets/icons/icon-32.png", "48": "assets/icons/icon-48.png", "128": "assets/icons/icon-128.png" }
+  },
+  "content_security_policy": {
+    "extension_pages": "default-src 'self'; script-src 'self'; object-src 'none'; connect-src 'self' https://n8n.qinclaes.dev; base-uri 'none'; frame-ancestors 'none'"
+  }
+}

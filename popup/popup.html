@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="nl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Cera-voordelen</title>
+  <link rel="icon" href="../assets/icons/icon-32.png" type="image/png">
+  <link rel="stylesheet" href="popup.css">
+  <script type="module" src="popup.js"></script>
+</head>
+<body>
+  <header><img class="brand-logo" src="../assets/cera-logo.svg" alt="" width="48" height="48"><div><h1>Cera-voordelen</h1><span class="independent">Onafhankelijke hulp · niet van Cera</span></div></header>
+  <main>
+    <section class="sync-section">
+      <div class="sync-row"><h2>Synchronisatie</h2><button id="refresh" type="button" disabled>Bijwerken</button></div>
+      <p id="sync-info">Gegevens laden…</p>
+      <p id="status" role="status"></p>
+    </section>
+    <section class="current-section">
+      <h2>Op deze website</h2>
+      <p id="current-info">Website wordt lokaal herkend.</p>
+      <ul id="current-offers"></ul>
+    </section>
+    <section class="all-section">
+      <h2>Alle voordelen</h2>
+      <div class="search-controls">
+        <label for="search">Zoek een winkel of voordeel</label>
+        <input id="search" type="search" placeholder="Bijvoorbeeld Foot Locker" maxlength="160">
+        <label for="scope">Toon</label>
+        <select id="scope"><option value="all">Alle verzamelde voordelen</option><option value="saved">Bewaarde voordelen</option><option value="in_store">Ook in de winkel</option></select>
+      </div>
+      <p id="count"></p>
+      <ul id="offers" class="offer-list"></ul>
+      <p id="empty" hidden>Geen resultaten. Probeer een andere zoekterm of kies alle voordelen.</p>
+    </section>
+    <details class="coverage"><summary>Bronnen en beperkingen</summary><p id="source-info"></p><ul id="gaps"></ul></details>
+  </main>
+  <footer>Herkenning gebeurt op je apparaat. Bezochte websites worden niet doorgestuurd.</footer>
+</body>
+</html>

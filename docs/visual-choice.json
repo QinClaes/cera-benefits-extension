@@ -1,0 +1,84 @@
+{
+  "title": "Een herkenbare catalogus voor je Cera-voordelen",
+  "question": "De taak staat vast: lokaal zoeken, bewaren en voorwaarden met hun bron lezen. Welke vorm past daarbij? Geen van deze richtingen verandert de regels voor beschikbaarheid of publicatie. De proefversie blijft privé en gebruikt geen betaalde beeldgeneratie.",
+  "options": [
+    {
+      "id": "assigned",
+      "label": "De verenigingsgids",
+      "kicker": "THE ROLL",
+      "lineage": "Belgische leden- en vrijetijdsgidsen",
+      "thesis": "Een doorzoekbare ledengids waarin voorwaarden even duidelijk zijn als het voordeel.",
+      "palette": ["#f7f9fb", "#173b51", "#d8e9ed", "#815021"],
+      "materials": ["heldere registerkolommen", "blauwe rubriekstroken"],
+      "viewport": "Links een compacte zoek- en filterkolom; rechts een alfabetisch register met voordeel, besteltermijn en onzekerheid op vaste plekken.",
+      "risk": "Meer een bruikbare gids dan een etalage; weinig grote sfeerbeelden.",
+      "raised": [
+        {"from": "Design annual", "raise": "Bronverwijzingen krijgen een vaste, zorgvuldig uitgelijnde plek, niet een voetnoot achteraf."},
+        {"from": "Vertrekbord", "raise": "Elke rij behoudt dezelfde statuskolom, ook als data onbekend zijn."}
+      ]
+    },
+    {
+      "id": "model-pick",
+      "label": "De bonnenmap",
+      "kicker": "IMPECCABLE’S PICK",
+      "lineage": "Een persoonlijke map met bewaarde aanbiedingen",
+      "thesis": "Een compacte verzameling aanbiedingen met bewaren als centraal gebaar, zonder ze als aangekochte vouchers voor te stellen.",
+      "palette": ["#f5f8f4", "#214438", "#dbe6c9", "#764228"],
+      "materials": ["registertabs", "duidelijke aanbiedingsbladen"],
+      "viewport": "Zoekbalk bovenaan; brede aanbiedingsbladen met direct zichtbare winkelrestricties en een vaste bewaarknop.",
+      "risk": "Een vertrouwd patroon dat ook veel andere voordeelapps gebruiken."
+    },
+    {
+      "id": "challenger-wallet",
+      "label": "Het ticketregister",
+      "verdict": "competitive",
+      "lineage": "Jet-age airline ticket wallet",
+      "thesis": "Losse aanbiedingen als nauwkeurig gerubriceerde fiches, waarbij onzekere of gesloten aanbiedingen zichtbaar blijven.",
+      "palette": ["#ffffff", "#1b3555", "#623c77", "#9c302c"],
+      "materials": ["couponvakken", "genummerde bronvelden"],
+      "viewport": "Een verticale reeks brede fiches met aparte vakken voor bestellen, gebruiken en broncontrole.",
+      "case": "Sterk in het scheiden van data; minder vanzelfsprekend voor winkel- en restaurantaanbiedingen.",
+      "risk": "Kan op een echte voucher lijken; moet steeds duidelijk een aanbod blijven.",
+      "hero": "https://impeccable.style/worlds/cards/vernacular-ephemera-jet-age-ticket-wallet-hero.webp",
+      "board": "https://impeccable.style/worlds/cards/vernacular-ephemera-jet-age-ticket-wallet.webp"
+    },
+    {
+      "id": "challenger-annual",
+      "label": "Het platenregister",
+      "verdict": "declined",
+      "thesis": "Een doorlopend register met expliciete broncredits.",
+      "palette": ["#f5f4f6", "#16181a", "#dcddf3"],
+      "materials": ["fijne registerlijnen", "vaste broncredits"],
+      "viewport": "Een strak blad met aanbiedingen en bronverwijzingen onder elke regel.",
+      "case": "Fotografie ontbreekt voor veel onopgeloste verwijzingen; de gids past beter bij het dagelijkse zoeken.",
+      "kept": "Broninformatie verdient dezelfde uitlijningsdiscipline als de hoofdinhoud.",
+      "risk": "Kan te veel een portfolio worden.",
+      "hero": "https://impeccable.style/worlds/cards/design-annual-s-plate-section-hero.webp"
+    },
+    {
+      "id": "challenger-board",
+      "label": "Het vertrekbord",
+      "verdict": "declined",
+      "thesis": "Een compact bord waarin iedere aanbieding een vaste statuskolom heeft.",
+      "palette": ["#202323", "#ffffff", "#e8bd67"],
+      "materials": ["vaste kolommen", "heldere statuswoorden"],
+      "viewport": "Een dicht aanbodregister met vaste kolommen, ook voor onbekende data.",
+      "case": "De informatiediscipline helpt, maar het reisidioom en donkere bord passen minder bij rustig voorwaarden lezen.",
+      "kept": "Onbekende en gesloten staten veranderen de structuur niet.",
+      "risk": "Beperkte ruimte voor langere voorwaarden.",
+      "hero": "https://impeccable.style/worlds/cards/signals-instruments-split-flap-concourse-hero.webp"
+    }
+  ],
+  "reroll": {"registers": ["safer", "bolder"]},
+  "buildPath": {"value": "code", "toggle": false},
+  "canon": true,
+  "canonCard": {
+    "label": "De gewone voordeelcatalogus",
+    "thesis": "Een vertrouwd zoekscherm met filters en een standaard aanbodlijst.",
+    "palette": ["#ffffff", "#26313b", "#245d92"],
+    "materials": ["standaard formulier", "eenvoudige lijst"],
+    "viewport": "Zoeken bovenaan, filters eronder en een lijst met details.",
+    "risk": "Bewust weinig eigen karakter."
+  },
+  "steer": true
+}

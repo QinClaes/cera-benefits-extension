@@ -1,0 +1,11 @@
+* text=auto
+*.js text eol=lf
+*.mjs text eol=lf
+*.json text eol=lf
+*.md text eol=lf
+*.yml text eol=lf
+*.png binary
+*.woff2 binary
+# Preserve upstream originals, including their formatting.
+assets/cera-logo.svg -text -whitespace
+assets/OFL-Mulish.txt -whitespace
