@@ -7,6 +7,7 @@ import { promotionUrl } from './content.js';
 import { instant, isBefore } from '../lib/dates.js';
 import { refreshPlan, magazineFamily, allowedSource, SOURCE_POLICY_VERSION, MAGAZINES } from './policy.js';
 import { NORMALIZER_VERSION } from './conditions.js';
+import { MAPPING_VERSION } from '../lib/merchant-identities.js';
 
 function previousRefreshState(previous) {
   if (previous?.refreshState) return structuredClone(previous.refreshState);
@@ -54,7 +55,7 @@ export async function ingestWithStore(store, { request = requestPublic, pause = 
     const fetchWebshop = !dueOnly || plan.webshop.due;
     const magazineFamilies = MAGAZINES.filter((family) => refreshMagazines || plan.magazines[family].due);
     const discoveryChanged = previous && previous.inventory.discoveryVersion !== DISCOVERY_VERSION;
-    const policyChanged = previous && (reprocessCached || discoveryChanged || previous.inventory.sourcePolicyVersion !== SOURCE_POLICY_VERSION || previous.inventory.normalizerVersion !== NORMALIZER_VERSION || previous.inventory.healthPolicyVersion !== 1);
+    const policyChanged = previous && (reprocessCached || discoveryChanged || previous.inventory.sourcePolicyVersion !== SOURCE_POLICY_VERSION || previous.inventory.normalizerVersion !== NORMALIZER_VERSION || previous.inventory.mappingVersion !== MAPPING_VERSION || previous.inventory.healthPolicyVersion !== 1);
     if (!fetchWebshop && !magazineFamilies.length && !policyChanged && !sitemapEvidence) return { skipped: true, reason: 'No source refresh due', plan };
     const sourceHealth = (previous?.inventory.sourceHealth ?? []).filter((s) => s.type !== 'magazine' || magazineFamily(s.url)).map((s) => {
       if (s.type !== 'magazine_index' || !Number.isInteger(s.editions)) return { ...s, reused: true };

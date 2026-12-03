@@ -4,6 +4,8 @@ import { matchOffers, validHostname } from '../lib/matcher.js';
 import { reviewedMappings } from '../ingestion/mappings.js';
 import { validateFeed } from '../lib/feed.js';
 import { feedFixture } from './fixtures.js';
+import { buildInventory } from '../ingestion/inventory.js';
+import { CHECKED, collectionFixture, productFixture } from './ingestion-fixtures.js';
 
 const rule = { hostname: 'merchant.example', includeSubdomains: true, relationship: 'merchant' };
 const offers = [{ id: 'a', matching: [rule] }, { id: 'b', matching: [rule], redemption: { channels: ['in_store'] } }, { id: 'unresolved', matching: [] }];
@@ -56,13 +58,15 @@ test('mapping contract requires a safe DNS hostname and provenance on the same o
 test('reviewed Belgian Foot Locker identity stays exact, promotion-specific and store-only', () => {
   const fields = { terms_and_conditions: { text: '*De vouchers zijn enkel inwisselbaar in Belgische Foot Locker-winkels (niet via de online store).', links: [] } };
   const url = 'https://voordelen.cera.coop/foot-locker-1';
-  const matching = reviewedMappings('2026_10_FootLocker', fields, url);
+  const map = (sku, sourceUrl, terms, name = 'Foot Locker') => buildInventory({ collections: [collectionFixture([productFixture(0, { sku, url: sourceUrl, name, attributes: [{ name: 'terms_and_conditions', value: terms ?? '' }] })])], generatedAt: CHECKED }).feed.offers[0].matching;
+  const matching = map('2026_10_FootLocker', url, fields.terms_and_conditions.text);
   assert.equal(matching.length, 2);
   for (const host of ['footlocker.be', 'www.footlocker.be']) assert.equal(matchOffers([{ matching }], `https://${host}/nl?private=query`).length, 1);
   for (const host of ['footlocker.nl', 'footlocker.com', 'other.footlocker.be', 'www.footlocker.be.attacker.test']) assert.equal(matchOffers([{ matching }], `https://${host}/`).length, 0);
-  assert.equal(reviewedMappings('2027_10_FootLocker', fields, url).length, 0);
-  assert.equal(reviewedMappings('2026_10_FootLocker', fields, `${url}-other`).length, 0);
-  assert.equal(reviewedMappings('2026_10_FootLocker', {}, url).length, 0);
-  assert.equal(reviewedMappings('2026_10_FootLocker', { terms_and_conditions: { text: 'Online only', links: [] } }, url).length, 0);
-  assert.ok(matching.every(m => m.evidenceUrl === url && /Geen online verzilvering/.test(m.reason)));
+  assert.equal(map('2027_10_FootLocker', url, fields.terms_and_conditions.text).length, 0);
+  assert.equal(map('2026_10_FootLocker', `${url}-other`, fields.terms_and_conditions.text).length, 0);
+  assert.equal(map('2026_10_FootLocker', url, '').length, 0);
+  assert.equal(map('2026_10_FootLocker', url, 'Online only').length, 0);
+  assert.equal(map('2026_10_FootLocker', url, fields.terms_and_conditions.text, 'Different title').length, 0);
+  assert.ok(matching.every(m => m.evidenceUrl === url && /geen bevestigde beschikbaarheid, online verzilvering/.test(m.reason)));
 });

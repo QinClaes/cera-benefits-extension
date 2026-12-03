@@ -2,6 +2,7 @@ import { readFile, writeFile } from 'node:fs/promises';
 import { resolve } from 'node:path';
 import { readCurrent } from '../ingestion/store.js';
 import { orderingState } from '../lib/offers.js';
+import { mappingCoverage } from '../ingestion/mapping-review.js';
 
 const root = resolve(import.meta.dirname, '..');
 const args = process.argv.slice(2);
@@ -14,7 +15,7 @@ const discoveryOnly = inventory.evidence.filter((e) => !e.sku);
 const lastAttempt = JSON.parse(await readFile(resolve(root, 'artifacts/private/ingestion/last-attempt.json'), 'utf8'));
 const report = {
   generatedAt: inventory.feed.generatedAt,
-  runtime: current.runtime, published: false, sourcePolicyVersion: inventory.sourcePolicyVersion, normalizerVersion: inventory.normalizerVersion,
+  runtime: current.runtime, published: false, sourcePolicyVersion: inventory.sourcePolicyVersion, normalizerVersion: inventory.normalizerVersion, mappingVersion: inventory.mappingVersion,
   refreshState: current.refreshState ?? {},
   counts: {
     stagedRecords: inventory.feed.offers.length,
@@ -33,6 +34,7 @@ const report = {
   orderingStatesAtGeneration: Object.fromEntries(['orderable', 'unconfirmed', 'upcoming', 'sold_out', 'ordering_closed'].map((state) => [state, inventory.feed.offers.filter((o) => orderingState(o, inventory.feed.generatedAt) === state).length])),
   sourceHealth: inventory.sourceHealth,
   coverageGaps: inventory.feed.health.coverageGaps,
+  websiteRecognition: mappingCoverage(inventory),
   unresolvedReferences: discoveryOnly.map((e) => {
     const offer = byId.get(e.id);
     return { id: e.id, url: offer.detailUrl, reviewReasons: e.reviewReasons, sources: offer.sources.map(({ type, url, checkedAt, edition, page }) => ({ type, url, checkedAt, edition, page })) };
@@ -51,4 +53,4 @@ if (args.includes('--save-evidence')) {
   await writeFile(path, JSON.stringify(report, null, 2) + '\n');
   console.log(`Saved ${path}`);
 }
-console.log(JSON.stringify({ generatedAt: report.generatedAt, counts: report.counts, sourceHealth: report.sourceHealth, lastAttempt: report.lastAttempt }, null, 2));
+console.log(JSON.stringify({ generatedAt: report.generatedAt, counts: report.counts, websiteRecognition: report.websiteRecognition, sourceHealth: report.sourceHealth, lastAttempt: report.lastAttempt }, null, 2));

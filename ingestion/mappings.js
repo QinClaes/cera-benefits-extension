@@ -1,6 +1,6 @@
-// Deliberately small, reviewed seed set grounded in links in the saved public
-// product fields, plus explicitly reviewed merchant identities below.
-// No brand-name domain guessing or propagation to other SKUs.
+// Promotion-specific direct-link reviews complement the shared identity registry
+// in lib/merchant-identities.js. Arbitrary outbound links are review candidates,
+// never automatic merchant mappings (venues/support/ticketing are not sellers).
 const REVIEWED = [
   { sku: 'Continuo_60Jarigen', field: 'terms_and_conditions', hostname: 'www.neuhauschocolates.com' },
   { sku: '2026_09_Neuhaus', field: 'terms_and_conditions', hostname: 'www.neuhauschocolates.com' },
@@ -21,16 +21,7 @@ export function reviewedMappings(sku, fields, sourceUrl) {
     hostname: rule.hostname, includeSubdomains: false, relationship: 'merchant', evidenceUrl: sourceUrl,
     reason: `Handmatig beoordeelde directe handelaarslink in ${rule.field}; alleen deze exacte host, geen andere landendomeinen of algemene ticketplatformen.`,
   }));
-  // Reviewed 2026-12-03 against the Belgian merchant page and this exact Cera
-  // promotion's store-only wording. Cera provides no outbound merchant link.
-  // Keep both identities explicit; do not derive domains from retailer names.
-  // Evidence: artifacts/footlocker-notification-check-2026-12-03.json.
-  if (sku === '2026_10_FootLocker' && sourceUrl === 'https://voordelen.cera.coop/foot-locker-1' &&
-      fields.terms_and_conditions?.text.includes('enkel inwisselbaar in Belgische Foot Locker-winkels (niet via de online store)')) {
-    mappings.push(...['footlocker.be', 'www.footlocker.be'].map((hostname) => ({
-      hostname, includeSubdomains: false, relationship: 'merchant', evidenceUrl: sourceUrl,
-      reason: 'Handmatig beoordeelde Belgische Foot Locker-identiteit (3 december 2026), gekoppeld aan de expliciete winkelvoorwaarde van deze Cera-promotie. Geen online verzilvering of bevestigde beschikbaarheid; alleen deze exacte Belgische host.',
-    })));
-  }
+  // Foot Locker has no direct merchant link. Its exact promotion + store-only
+  // wording now live in the replaceable shared identity registry instead.
   return mappings;
 }

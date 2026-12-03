@@ -7,6 +7,8 @@ import { withStore, readCurrent } from '../ingestion/store.js';
 import { ingest } from '../ingestion/run.js';
 import { MAGAZINE_INDEX, SITEMAP_URL, CATALOGUE_ENDPOINT } from '../ingestion/http.js';
 import { CHECKED, collectionFixture, pageFixture, candidateFixture } from './ingestion-fixtures.js';
+import { MAPPING_VERSION } from '../lib/merchant-identities.js';
+import { DISCOVERY_VERSION } from '../ingestion/discovery.js';
 
 // Remain inside the approved local artifacts directory; every test removes its exact directory.
 async function temporaryStore(t) {
@@ -165,4 +167,29 @@ test('re-reading an older issue cannot fulfil a new magazine release slot', asyn
     return { url, status: 200, checkedAt: CHECKED, body: url === MAGAZINE_INDEX ? `<a href="${edition}">Old issue</a>` : '<li class="page" data-name="1"><a href="https://voordelen.cera.coop/old">offer</a></li>' };
   } });
   assert.equal((await readCurrent(directory)).refreshState.CeraSelect, CHECKED);
+});
+
+test('mapping-version-only replay has no HTTP and preserves source observations and independent schedules', async (t) => {
+  const directory = await temporaryStore(t);
+  const collections = [collectionFixture(undefined, 'category'), collectionFixture()];
+  const inventory = buildInventory({ collections, generatedAt: CHECKED });
+  inventory.mappingVersion = MAPPING_VERSION - 1;
+  inventory.discoveryVersion = DISCOVERY_VERSION;
+  inventory.healthPolicyVersion = 1;
+  const refreshState = { webshop: CHECKED, CeraSelect: CHECKED, Enjoy: CHECKED };
+  const old = { inventory, collections, sources: [], refreshState };
+  const file = await withStore(directory, (store) => store.commit(old));
+  const historical = await readFile(join(directory, file), 'utf8');
+  const result = await ingest({ directory, now: CHECKED, request: async () => assert.fail('Mapping replay must be offline') });
+  assert.equal(result.requestCount, 0);
+  const next = await readCurrent(directory);
+  assert.equal(next.inventory.mappingVersion, MAPPING_VERSION);
+  assert.deepEqual(next.refreshState, refreshState);
+  assert.deepEqual(next.collections, collections);
+  assert.deepEqual(next.inventory.feed.offers[0].sources, inventory.feed.offers[0].sources);
+  assert.deepEqual(next.inventory.evidence[0].observations, inventory.evidence[0].observations);
+  assert.equal(next.inventory.feed.health.sourceCheckedAt, CHECKED);
+  assert.equal(await readFile(join(directory, file), 'utf8'), historical);
+  assert.equal((await ingest({ directory, now: CHECKED, request: async () => assert.fail('Nothing due') })).skipped, true);
+  assert.equal((await ingest({ directory, now: CHECKED, reprocessCached: true, request: async () => assert.fail('Explicit replay must be offline when not due') })).requestCount, 0);
 });

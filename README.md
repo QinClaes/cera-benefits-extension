@@ -16,7 +16,10 @@ The extension downloads the read-only feed on first install and every 24 hours.
 It keeps the last successful cache if a later download fails.
 
 The last reviewed inventory contained **164 records: 93 products and 71
-unresolved references**. These are not 164 verified distinct offers. All current
+source-only references**. Website recognition covers **130 records: 78 products
+and 52 references**, with evidence-backed rules for 148 exact hosts. The other
+34 records remain available with individual reasons for withholding a website
+mapping. These are not 164 verified distinct offers. All current
 records are unconfirmed; detail-page restrictions and incomplete magazine
 coverage prevent stronger availability claims. A retailer match is a useful
 reference, not proof of stock, current orderability or online redemption.
@@ -59,6 +62,10 @@ or Mozilla signing is implied.
 **Temporary installation works in ordinary Firefox desktop 140+. Persistent
 installation in stable Firefox requires Mozilla signing; the supplied XPI is
 unsigned and has not been submitted to AMO.**
+
+The shared code, Firefox package and manifest checks pass, but a live Firefox
+smoke test remains unverified because the local browser exited during startup.
+See [Firefox verification limits](docs/firefox.md) before relying on it.
 
 1. Unzip the Firefox XPI into a folder (an XPI is a ZIP archive), or stage the
    Firefox source as described below.
@@ -195,6 +202,10 @@ and installed-browser screenshots remain local and are not committed.
 - Use **Bijwerken** to download the latest existing feed, not to force a scrape.
 - Manual source runs and mappings require source evidence; see
   [ingestion](docs/ingestion.md). Never turn a domain match into verified availability.
+- Extension code updates are separate from feed updates: pull/download the new
+  files, then reload the unpacked extension. **Bijwerken** downloads data only.
+  The bundled merchant registry applies to existing caches without rewriting
+  the downloaded feed, its snapshot identity or source observations.
 
 ## Permissions
 
@@ -221,7 +232,7 @@ separate from pushing this repository.
 
 ## License
 
-Private / personal use at this stage; no general source licence has been granted.
+Public visibility does not grant a general source licence; none has been granted.
 Cera's name/logo remain its property; this is not an official or endorsed product.
 Bundled Mulish is OFL-licensed; the vendored Temporal fallback is MIT-licensed.
 Their licence texts and source attributions are included locally.

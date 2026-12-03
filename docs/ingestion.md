@@ -21,6 +21,15 @@ The import reads `artifacts/public-sitemap-browser-sample.json` and retains its 
 
 `--save-evidence` saves a compact dated report outside the ignored staging folder. It contains public URLs, counts, source health and page provenance, not raw source HTML or operational product attributes.
 
+To apply a changed merchant registry to retained evidence:
+
+```sh
+npm run ingest -- --reprocess-cached
+npm run inventory:report -- --save-evidence
+```
+
+`mappingVersion` changes trigger this reprocessing automatically. This is not a source refresh: cached observations retain their original dates and independent `refreshState` entries. Normal due scheduling still applies, including when `--reprocess-cached` is given; the flag is **not** an offline-only switch. Tests inject a request function that throws to prove zero HTTP when no source is due.
+
 ### Confirmed cadence (supersedes the initial four-magazine experiment)
 
 - Webshop: every seven Belgian calendar days, including sitemap discovery on that run.
@@ -64,9 +73,25 @@ Generation files intentionally remain as local last-good/evidence history; autom
 
 ## Observed result
 
-**Current policy-2 migration:** 93 products + 71 unresolved references, 164 records in total, zero new HTTP requests. Allowed evidence retains its original check times. See `artifacts/ingestion-policy-2-2026-12-03.json`. This does not resolve identity/availability uncertainty.
+**Policy-2 migration:** 93 products + 71 source-only references, 164 records in total, zero new HTTP requests. Allowed evidence retains its original check times. This does not resolve availability uncertainty.
 
-The subsequent normalizer-v5 cached migration retains that 164-record local inventory, adding 338 practical text entries across 89 products without HTTP or changed source observations. The separate server inventory remains 156 records. Short/full dates, delivery and location wording reach the validated feed, popup and search as source text, not interpreted event schedules or confirmed availability. Contradictory source fields remain distinct: Expo Verweven Landschappen's short field starts on 24 October while its full field says 27 October; neither is silently preferred.
+The subsequent normalizer-v5 cached migration retains that 164-record local inventory, adding 338 practical text entries across 89 products without HTTP or changed source observations. Short/full dates, delivery and location wording reach the validated feed, popup and search as source text, not interpreted event schedules or confirmed availability. Contradictory source fields remain distinct: Expo Verweven Landschappen's short field starts on 24 October while its full field says 27 October; neither is silently preferred.
+
+### Merchant-recognition review (4 December 2026)
+
+Mapping version 2 was replayed and persisted locally with **zero HTTP requests**:
+
+| Records | Website mapped | No reviewed website |
+| --- | ---: | ---: |
+| SKU-backed products | 78 | 15 |
+| Source-only references | 52 | 19 |
+| Total | **130 / 164** | **34** |
+
+The 130 mapped records cover **148 distinct exact hosts**, up from 13 mapped records before this review. All 34 remaining records have an individual classification and explanation; none has been dropped. Reasons include Cera-owned events/products, competitions rather than discounts, multi-producer bundles/participant networks, pickup-only locations, unidentified suppliers/order destinations, unread historical terms and brands without a sufficiently specific site. Classification does not assert that no website exists: unresolved providers remain research candidates.
+
+The complete private per-record report is `artifacts/private/website-recognition-review-2026-12-04.json`. It includes exact IDs, source edition/page/check times, mapped hosts, outbound-link review candidates and non-mapping explanations. The replay asserted unchanged source observations, product availability fields, schedules and historical generation bytes. It did not update the production workflows, table or feed.
+
+Recognition is separate from availability: all 164 records remain unconfirmed. An official festival site's newer edition does not renew a historical Cera promotion; a brand site does not establish online voucher redemption. In particular, Foot Locker's Belgian-stores-only restriction is preserved.
 
 ### Historical result before the magazine restriction
 
@@ -87,12 +112,28 @@ The normalizer now recognizes narrowly defined full-year human ordering windows,
 
 This gives Foot Locker an explicit Belgian-stores-only label; bol's human voucher expiry remains distinct from ordering; Disney's human ordering deadline is retained with its raw-date conflict; Airbnb's unlimited-validity wording does not become a guessed fixed expiry. Operational midnight boundaries are not silently interpreted. No Adobe response is elevated to a fetched detail-page verification.
 
-`ingestion/mappings.js` holds a small per-SKU reviewed set for Neuhaus, Airbnb, MediaMarkt, Aveve gift cards, Pairi Daiza, M Leuven, Agriflanders, Plage Cross, Diner Express, Winter Valley and the Ostend cyclocross event, supported by explicit saved product links (12 mapped offers in total). Rules activate only while the exact host remains in that SKU's evidence. The three newly reviewed organiser domains match only their exact evidenced hosts, not arbitrary subdomains. No inferred national variants, ticket-platform identities or brand-name alias merges. Most offers remain domain-unresolved.
+Two complementary mechanisms supply recognition:
+
+- `ingestion/mappings.js` recalculates reviewed direct product links from retained field evidence, including retained products missing from a later search. Arbitrary outbound links are not automatic merchant rules.
+- `lib/merchant-identities.js` holds the shared, public-evidence-backed registry. Products require the pinned SKU-derived ID, exact title, exact Cera URL and catalogue provenance; sensitive bindings also require retained restriction wording. Source-only references require the pinned URL-derived ID, exact promotion URL and reviewed sitemap or magazine edition/page. Distinct seasonal IDs stay separate. Hosts are exact and evidence-backed; no guessed national variants or wildcard subdomains. A shared platform is allowed only for an explicitly reviewed benefit on that platform itself, not an unrelated ticket, payment, support, map or venue link.
+
+Registry rules carry replaceable `registry`/`mappingVersion` metadata. The extension applies a pure read-time overlay to an already downloaded cache, withdrawing obsolete registry rules and retaining direct-source rules. The two older untagged Foot Locker identity rules migrate only by their exact historical rule fingerprint; they cannot bypass the current promotion/restriction guards. The overlay does not write the derived feed to storage or change the downloaded snapshot ID/body, received/source dates, ETag or saved IDs. This preserves same-snapshot integrity checks and works before the next backend refresh. At most 20 rules per record are retained. Backend reprocessing independently recalculates both types from retained evidence. `ingestion/mapping-dispositions.js` records deliberate non-mappings for the review report only and creates no runtime host rules.
+
+### Verification of the recognition change
+
+- All registry SKU/URL hashes were checked, and all 47 magazine-reference bindings were checked against reparsed retained edition bodies and printed page numbers.
+- 112 tests pass, including exact bindings, wrong/missing provenance, lookalike/spoofed hosts, rule withdrawal, legacy-rule migration, direct-source preservation, platform exceptions, the 20-rule cap, retained products, offline version replay and read-only cache behavior. Syntax checks cover 68 JavaScript files.
+- The installed Chrome extension retains ID `bodhhpijaaiepecgmpoaaniofmnmpclg` and its existing 164-record downloaded feed. Runtime reads recognize 130 records while the raw downloaded feed still contains its original 13 mapped records. Feed content/snapshot, ETag and source age were unchanged; save/reload/unsave restored the original saved list. Branding and the 340px popup were preserved.
+- Reloading the extension invokes its existing normal synchronization, which renewed the **delivery** timestamp only. The overlay itself performs no storage write. Do not confuse this automatic download with a new source observation.
+- Real visits to Cafe Recup and Foot Locker showed neutral source reminders. Foot Locker explicitly says Belgian stores only, not online; Cafe Recup links the retained May reference without claiming a verified discount or renewed availability.
+- Offline Chrome ZIP and Firefox XPI builds contain runtime-only files and a null seed; the local n8n parser bundle builds without deployment. Mozilla lint reports zero errors/notices and one Android-only manifest warning; desktop Firefox 140+ remains the target. Firefox runtime smoke verification remains blocked by the previously observed browser process exit, and the XPI is unsigned.
+
+The verification above preceded the separately requested GitHub source push/public-visibility change. No production workflow/feed update, store submission, Mozilla signing or Benefits@Work change was performed for this recognition review.
 
 Remaining Phase 1 work:
 
 1. Resolve old URLs, changed slugs and genuinely different seasonal promotions with evidence-backed identity mappings.
 2. Extract source-backed ordering/redemption/event dates, restrictions, eligibility, variants and categories; retain field-level provenance and explicit conflicts.
 3. Handle image-only magazine conditions and review the historical-edition backfill boundary. Reading HTML links is not OCR or complete magazine coverage.
-4. Add reviewed merchant/domain mappings without enabling generic ticketing/intermediary-domain alerts.
+4. Resolve the 34 classified non-mappings when stronger provider/order evidence becomes available, without enabling generic ticketing/intermediary-domain alerts.
 5. Extend real extension lifecycle verification (full cold start, long-term schedule, toolbar surface). Approved Cera schedule/feed activation and bounded runtime storage are complete; new hosting, public repository/store publication or paid services still require separate approval.

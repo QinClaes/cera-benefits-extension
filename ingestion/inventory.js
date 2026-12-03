@@ -6,6 +6,8 @@ import { readProduct } from './catalogue.js';
 import { allowedSource, SOURCE_POLICY_VERSION } from './policy.js';
 import { interpretConditions, NORMALIZER_VERSION } from './conditions.js';
 import { reviewedMappings } from './mappings.js';
+import { withOfferIdentityMappings, MAPPING_VERSION, websiteCoverage } from '../lib/merchant-identities.js';
+import { mappingReview } from './mapping-review.js';
 
 const VERSION = 1;
 const DATE_FIELDS = ['enabled_from', 'enabled_until', 'salable_from', 'salable_until', 'voucher_expiration_date'];
@@ -195,11 +197,24 @@ export function buildInventory({ collections, candidates = [], sourceHealth = []
     reconciledIds.push({ from: record.offer.id, to: target.offer.id });
     records.delete(record.offer.id);
   }
+  // Apply identity reviews to products, discovery-only references AND retained
+  // records. A new review never refreshes source dates or reconciles seasonal IDs.
+  for (const { offer, evidence } of records.values()) {
+    // Recheck direct-link evidence too, including retained products. No stale
+    // mapping survives solely because a previous normalized feed contained it.
+    offer.matching = evidence.sku ? reviewedMappings(evidence.sku, evidence.fields ?? {}, offer.detailUrl) : [];
+    offer.matching = withOfferIdentityMappings(offer, { sku: evidence.sku }).matching;
+    evidence.mappingReview = mappingReview(offer, evidence);
+    evidence.reviewReasons = evidence.reviewReasons.filter((reason) => reason !== 'merchant_identity_not_reviewed');
+    if (!offer.matching.length) evidence.reviewReasons.push('merchant_identity_not_reviewed');
+    evidence.mappingEvidence = offer.matching.map((rule) => ({ hostname: rule.hostname, sourceUrl: rule.evidenceUrl, sourceCheckedAt: offer.sources.find((s) => s.url === rule.evidenceUrl)?.checkedAt ?? null, mappingVersion: MAPPING_VERSION }));
+  }
   const evidence = [...records.values()].map((r) => r.evidence).sort((a, b) => a.id.localeCompare(b.id));
   const discoveryOnly = evidence.filter((e) => !e.sku).length;
   const missingTerms = evidence.filter((e) => e.reviewReasons.includes('missing_terms')).length;
-  coverageGaps.add('Lokale conceptinventaris: bestelbaarheid en verzilvering nog niet volledig geïnterpreteerd; geen positieve websitewaarschuwingen.');
-  coverageGaps.add('Varianten en categorieën zijn nog niet beoordeeld; websitekoppelingen dekken alleen expliciet beoordeelde directe bronlinks.');
+  coverageGaps.add('Bestelbaarheid en verzilvering zijn niet volledig gecontroleerd; websiteherkenning geeft alleen een neutrale herinnering, geen beschikbaarheidsgarantie.');
+  const coverage = websiteCoverage([...records.values()].map((r) => r.offer));
+  coverageGaps.add(`Websiteherkenning: ${coverage.mapped} van ${coverage.total} records gekoppeld; ${coverage.unresolved} zonder gecontroleerde websitekoppeling. Varianten en categorieën zijn nog niet beoordeeld.`);
   if (discoveryOnly) coverageGaps.add(`${discoveryOnly} bronverwijzingen zonder overeenkomstige publieke productgegevens; beschikbaarheid onbekend.`);
   if (missingTerms) coverageGaps.add(`${missingTerms} producten zonder tekst in het voorwaardenveld.`);
   const offers = [...records.values()].map((r) => r.offer).sort((a, b) => a.id.localeCompare(b.id));
@@ -211,5 +226,5 @@ export function buildInventory({ collections, candidates = [], sourceHealth = []
   // Enforce the serialized feed bound as well as per-record validation.
   parseFeed(JSON.stringify(feed));
   const aliases = [...new Map(reconciledIds.map((entry) => [entry.from, entry])).values()];
-  return { version: VERSION, sourcePolicyVersion: SOURCE_POLICY_VERSION, normalizerVersion: NORMALIZER_VERSION, purpose: 'Local staging only; not published and not an availability guarantee.', feed, evidence, sourceHealth, reconciledIds: aliases };
+  return { version: VERSION, sourcePolicyVersion: SOURCE_POLICY_VERSION, normalizerVersion: NORMALIZER_VERSION, mappingVersion: MAPPING_VERSION, purpose: 'Local staging only; not published and not an availability guarantee.', feed, evidence, sourceHealth, reconciledIds: aliases };
 }
